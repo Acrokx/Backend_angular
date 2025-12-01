@@ -1,0 +1,96 @@
+### Obtener todos los productos (Laravel)
+GET http://localhost:8000/api/products
+Content-Type: application/json
+
+### Crear un nuevo producto (Laravel)
+POST http://localhost:8000/api/products
+Content-Type: application/json
+
+{
+  "name": "Monitor Gaming",
+  "description": "Monitor de alta resolución para juegos",
+  "price": 399.99,
+  "stock": 10
+}
+
+### Obtener un producto específico (Laravel)
+GET http://localhost:8000/api/products/1
+Content-Type: application/json
+
+### Actualizar un producto (Laravel)
+PUT http://localhost:8000/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Monitor Gaming Pro",
+  "price": 449.99
+}
+
+### Eliminar un producto (Laravel)
+DELETE http://localhost:8000/api/products/1
+
+###
+
+### Obtener todos los productos (Express)
+GET http://localhost:3000/api/products
+Content-Type: application/json
+
+### Crear un nuevo producto (Express)
+POST http://localhost:3000/api/products
+Content-Type: application/json
+
+{
+  "name": "Teclado Mecánico",
+  "description": "Teclado gaming con switches mecánicos",
+  "price": 129.99,
+  "stock": 25
+}
+
+### Obtener un producto específico (Express)
+GET http://localhost:3000/api/products/1
+Content-Type: application/json
+
+### Actualizar un producto (Express)
+PUT http://localhost:3000/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Teclado Mecánico RGB",
+  "price": 149.99
+}
+
+### Eliminar un producto (Express)
+DELETE http://localhost:3000/api/products/1
+
+###
+
+### Registro de usuario (Express)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Juan Pérez",
+  "email": "juan@example.com",
+  "password": "password123"
+}
+
+### Login de usuario (Express)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "juan@example.com",
+  "password": "password123"
+}
+
+### Crear producto con autenticación (Express)
+POST http://localhost:3000/api/products
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+{
+  "name": "Mouse Gaming",
+  "description": "Mouse óptico para gaming",
+  "price": 79.99,
+  "stock": 50
+}

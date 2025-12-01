@@ -1,0 +1,33 @@
+<form [formGroup]="productForm" (ngSubmit)="saveProduct()" class="product-form shadow p-4 rounded bg-light">
+  <h3 class="mb-4 text-center">{{ isEditMode ? 'Editar Producto' : 'Crear Nuevo Producto' }}</h3>
+
+  <div class="form-group mb-3">
+    <label for="name" class="form-label fw-bold">Nombre del Producto <span class="text-danger">*</span></label>
+    <input type="text" id="name" formControlName="name" class="form-control" [class.is-invalid]="nameControl.invalid && nameControl.touched" [disabled]="isLoading" placeholder="Ingrese el nombre del producto">
+    <div class="invalid-feedback" *ngIf="nameControl.invalid && nameControl.touched">
+      <span *ngIf="nameControl.errors?.['required']">El nombre es obligatorio.</span>
+      <span *ngIf="nameControl.errors?.['minlength']">El nombre debe tener al menos 3 caracteres.</span>
+    </div>
+  </div>
+
+  <div class="form-group mb-3">
+    <label for="description" class="form-label fw-bold">Descripción</label>
+    <textarea id="description" formControlName="description" class="form-control" rows="3" [disabled]="isLoading" placeholder="Ingrese una descripción opcional del producto"></textarea>
+  </div>
+
+  <div class="form-group mb-4">
+    <label for="price" class="form-label fw-bold">Precio <span class="text-danger">*</span></label>
+    <input type="number" id="price" formControlName="price" class="form-control" [class.is-invalid]="priceControl.invalid && priceControl.touched" [disabled]="isLoading" min="0" step="0.01" placeholder="0.00">
+    <div class="invalid-feedback" *ngIf="priceControl.invalid && priceControl.touched">
+      <span *ngIf="priceControl.errors?.['required']">El precio es obligatorio.</span>
+      <span *ngIf="priceControl.errors?.['min']">El precio debe ser mayor o igual a 0.</span>
+    </div>
+  </div>
+
+  <div class="d-grid">
+    <button type="submit" class="btn btn-primary btn-lg" [disabled]="productForm.invalid || isLoading">
+      <span *ngIf="!isLoading">Guardar Producto</span>
+      <span *ngIf="isLoading"><div class="spinner-border spinner-border-sm" role="status"></div> Guardando...</span>
+    </button>
+  </div>
+</form>

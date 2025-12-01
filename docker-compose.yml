@@ -1,0 +1,126 @@
+version: '3.8'
+
+services:
+  # Base de datos MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: backend-laravel-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: backend_laravel_api
+      MYSQL_USER: laravel_user
+      MYSQL_PASSWORD: laravel_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - backend-network
+
+  # Redis para cache y sesiones
+  redis:
+    image: redis:7-alpine
+    container_name: backend-laravel-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend-network
+
+  # Backend Laravel
+  laravel:
+    build:
+      context: .
+      dockerfile: docker/laravel/Dockerfile
+    container_name: backend-laravel-app
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: backend_laravel_api
+      DB_USERNAME: laravel_user
+      DB_PASSWORD: laravel_password
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+      - /var/www/html/vendor
+      - /var/www/html/node_modules
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - backend-network
+
+  # Backend Express
+  express:
+    build:
+      context: ./backend-express-api
+      dockerfile: ../docker/express/Dockerfile
+    container_name: backend-express-app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_HOST: mysql
+      DB_USER: laravel_user
+      DB_PASS: laravel_password
+      DB_NAME: backend_laravel_api
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - backend-network
+
+  # Frontend Angular
+  angular:
+    build:
+      context: ./frontend-angular-app
+      dockerfile: ../docker/angular/Dockerfile
+    container_name: frontend-angular-app
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - laravel
+      - express
+    networks:
+      - backend-network
+
+  # Nginx (Reverse Proxy)
+  nginx:
+    image: nginx:alpine
+    container_name: backend-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./docker/nginx/ssl:/etc/nginx/ssl
+      - ./storage/logs/nginx:/var/log/nginx
+    depends_on:
+      - laravel
+      - express
+      - angular
+    networks:
+      - backend-network
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  backend-network:
+    driver: bridge

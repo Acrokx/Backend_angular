@@ -1,0 +1,6 @@
+<div class="notifications-container">
+  <div *ngFor="let message of messages" class="alert alert-{{ message.type === 'success' ? 'success' : 'danger' }} alert-dismissible fade show" role="alert">
+    {{ message.message }}
+    <button type="button" class="btn-close" (click)="removeMessage(message.id)" aria-label="Close"></button>
+  </div>
+</div>
